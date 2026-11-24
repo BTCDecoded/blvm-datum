@@ -2,6 +2,7 @@
 name = "blvm-datum"
 version = "0.1.5"
 edition = "2024"
+rust-version = "1.91"
 authors = ["Bitcoin Commons Team"]
 description = "DATUM Gateway mining protocol module for blvm-node"
 license = "MIT"
