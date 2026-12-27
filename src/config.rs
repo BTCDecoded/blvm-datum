@@ -3,6 +3,8 @@
 //! Loaded from config.toml in module data dir. Node overrides via [modules.datum] and
 //! MODULE_CONFIG_* env vars.
 
+//! Loaded from config.toml in module data dir. Node overrides via [modules.blvm-datum]
+//! and MODULE_CONFIG_* env vars.
 use blvm_sdk_macros::config;
 use serde::{Deserialize, Serialize};
 
@@ -13,6 +15,7 @@ use serde::{Deserialize, Serialize};
 /// Env override: `MODULE_CONFIG_POOL_URL`, etc.
 #[config(name = "datum")]
 #[derive(Clone, Default, Debug, Serialize, Deserialize)]
+/// Node override: `[modules.blvm-datum]` in node config.
 pub struct DatumConfig {
     /// DATUM pool URL (e.g. https://ocean.xyz/datum)
     #[serde(default)]

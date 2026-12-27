@@ -315,6 +315,8 @@ impl DatumPool {
     }
 
     /// Get current coinbase payout requirements
+    /// Returned only after the handshake verified the configured pool key.
+    /// Decision: docs/decisions/coinbase-payout-requires-authenticated-handshake.md
     pub fn get_coinbase_payout(&self) -> Option<CoinbasePayout> {
         let authed = self
             .protocol_client
