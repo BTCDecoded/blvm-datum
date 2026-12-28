@@ -21,7 +21,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: "1"
-  CARGO_INCREMENTAL: "1"
+  # sccache rejects rustc while incremental compilation is on.
+  CARGO_INCREMENTAL: "0"
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
