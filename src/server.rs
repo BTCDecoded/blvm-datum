@@ -41,6 +41,8 @@ impl DatumServer {
         let pool_url = ctx.config.get("pool_url").cloned();
         let pool_username = ctx.config.get("pool_username").cloned();
         let pool_password = ctx.config.get("pool_password").cloned();
+        // A non-empty malformed pool_public_key fails setup; it is not treated as unset.
+        // Decision: docs/decisions/bad-pool-key-fails-setup.md
         let pool_public_key = match ctx.config.get("pool_public_key") {
             Some(raw) if !raw.trim().is_empty() => {
                 Some(crate::datum_protocol::parse_pool_public_key(raw)?)

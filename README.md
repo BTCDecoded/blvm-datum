@@ -2,6 +2,8 @@
 
 DATUM Gateway mining protocol module for blvm-node.
 
+Comment decisions: [docs/decisions/README.md](docs/decisions/README.md).
+
 ## Overview
 
 Pool communication for the [DATUM Gateway](https://github.com/OCEAN-xyz/datum_gateway) protocol (Ocean). Miners connect through **`blvm-stratum-v2`**; this module talks to the DATUM pool only.

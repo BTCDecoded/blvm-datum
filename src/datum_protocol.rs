@@ -230,6 +230,9 @@ impl DatumProtocolClient {
 
         // Encrypt with pool's X25519 public key using crypto_box_seal (NaCl sealed box)
         // Uses crypto_box crate (pure Rust) to avoid blake2b linker conflict with sparse-merkle-tree
+        // Decision: docs/decisions/handshake-seal-uses-crypto-box.md
+        // Configured pool key is Ed25519; seal uses its Montgomery form.
+        // Decision: docs/decisions/pool-public-key-is-ed25519.md
         let encrypted_hello = if let Some(pool_pk_bytes) = self.pool_public_key {
             let pool_id = VerifyingKey::from_bytes(&pool_pk_bytes).map_err(|_| {
                 DatumError::EncryptionError(
@@ -401,6 +404,7 @@ impl DatumProtocolClient {
         });
 
         // Initialize session nonces deterministically based on header key (DATUM protocol spec)
+        // Decision: docs/decisions/session-nonces-derived-from-header-key.md
         let initial_nonce = self.initialize_session_nonce(header_key);
         *self.send_nonce.lock().await = initial_nonce;
         *self.recv_nonce.lock().await = initial_nonce;
@@ -465,6 +469,7 @@ impl DatumProtocolClient {
 
         // Sign message if keys available
         // Note: Signature is over the original header (before XOR), not the obfuscated one
+        // Decision: docs/decisions/signature-covers-plain-header.md
         let signature = {
             let keys_guard = self.local_keys.read().await;
             if let Some(keys) = keys_guard.as_ref() {
@@ -794,6 +799,8 @@ impl DatumProtocolClient {
         }
 
         // Parse response (0x50 = accepted, 0x66 = rejected)
+        // 0x55 is accepted tentatively and still returns true.
+        // Decision: docs/decisions/submit-pow-tentative-counts-as-accepted.md
         if data.is_empty() {
             return Err(DatumError::ProtocolError("Empty response".to_string()));
         }
@@ -815,6 +822,7 @@ impl DatumProtocolClient {
 }
 
 /// Parse a configured pool key. A bad value is an error, not "no key".
+/// Decision: docs/decisions/bad-pool-key-fails-setup.md
 pub fn parse_pool_public_key(raw: &str) -> Result<[u8; 32], DatumError> {
     let bytes = hex::decode(raw.trim())
         .map_err(|err| DatumError::ConfigError(format!("pool_public_key is not hex: {err}")))?;
